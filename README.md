@@ -19,30 +19,32 @@ Accuracy is highest for regular verbs and lowest for suppletive verbs
   often it does not tag the word as a VERB.
 - Run with `python evaluate.py`.
 
-## Pilot results (10 rows, NOT conclusive)
-| Model | Condition | Regular | Stem change | Suppletive |
-|-------|-----------|---------|-------------|------------|
-| sm | keep case | 1/3 | 0/3 | 1/4 |
-| sm | lowercase | 2/3 | 0/3 | 1/4 |
-| lg | keep case | 2/3 | 0/3 | 1/4 |
-| lg | lowercase | 2/3 | 0/3 | 1/4 |
+## Data
+Test sentences and gold lemmas come from the Universal Dependencies Greek
+treebanks: UD Greek GUD (CC BY-SA 4.0, fiction) and the test split of
+UD Greek GDT (CC BY-NC-SA 3.0, news/wiki/parliament). I used only data that
+spaCy's Greek models were not trained on (spaCy lists GDT v2.8 as a source,
+so GDT train/dev were excluded).
 
-Observations:
-- Stem-change verbs were 0/3 in every run, always returned unchanged.
-- `lg` tagged every target as VERB; `sm` often did not (NOUN, ADJ, X).
-- `lg` gave identical results with and without lowercasing; `sm` did better
-  lowercased. Targets that were sentence-initial are confounded with case.
-- `είπε → λέγω` counts as correct only because I accepted `λέγω` as a
-  valid variant lemma of `λέω`.
+132 verb forms: 48 regular, 60 stem_change, 24 suppletive. Irregular verbs
+were chosen on purpose; only perfective forms were targeted, because that
+is where irregular stems appear.
+
+## Results (preliminary: type labels not yet manually verified)
+Perfective forms only:
+
+| Model | regular | stem_change | suppletive |
+|-------|---------|-------------|------------|
+| sm    | 13/26 (50%) | 5/60 (8%) | 8/24 (33%) |
+| lg    | 11/26 (42%) | 7/60 (12%) | 8/24 (33%) |
+
+- Irregular stem-change forms are rarely lemmatised correctly; the models
+  mostly return the word unchanged.
+- The larger model is not better at lemmatisation.
+- The suppletive score is driven by λέω/λέγω (7 of 8 correct answers).
 
 ## Limitations
-- Only 10 rows: one flipped row moves a category by 25-33 points.
-- Only verbs, labelled by me.
-- Short sentences with little context.
-- Case and sentence position are confounded in the pilot.
-
-## Next steps
-- Grow the test set to 50+ rows (same verbs across persons/tenses,
-  targets at sentence start and middle).
-- Interactive results app (Streamlit).
-- Compare with Ancient Greek tools.
+- Type labels are assigned per verb, not checked per row.
+- Some verbs have very few rows.
+- Passive forms accept both -ω and -ομαι lemmas (my assumption).
+- Verbs only, one gold lemma convention (the treebanks').
